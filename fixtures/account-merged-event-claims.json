@@ -1,0 +1,13 @@
+{
+  "iss": "https://auth.polinetwork.org/api/auth",
+  "aud": "https://backend.internal.polinetwork.org",
+  "jti": "account-merged-6f1c2a4e-0b7d-4c3a-9e15-2d8f6a1b3c90",
+  "iat": 1795900000,
+  "exp": 1795900060,
+  "events": {
+    "https://schemas.polinetwork.org/events/account-merged": {
+      "from": "usr_b",
+      "into": "usr_a"
+    }
+  }
+}

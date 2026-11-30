@@ -2,10 +2,13 @@ import { describe, expect, expectTypeOf, it } from "vitest"
 import type { z } from "zod"
 import {
   ACCESS_CHANGED_EVENT,
+  ACCOUNT_MERGED_EVENT,
   type AccessSnapshotV1,
   accessChangedEventClaims,
   accessChangedEventSchema,
   accessSnapshotSchema,
+  accountMergedEventClaims,
+  accountMergedEventSchema,
   idpEndpoints,
 } from "../src/contract"
 import * as main from "../src/index"
@@ -66,6 +69,35 @@ describe("access-changed event", () => {
   it("rejects an event for another URI", () => {
     const { events: _, ...rest } = claims
     expect(accessChangedEventSchema.safeParse({ ...rest, events: { "urn:other": {} } }).success).toBe(false)
+  })
+})
+
+describe("account-merged event", () => {
+  const claims = accountMergedEventClaims({
+    issuer: "https://auth.polinetwork.org/api/auth",
+    audience: "https://backend.internal.polinetwork.org",
+    jti: "account-merged-6f1c2a4e-0b7d-4c3a-9e15-2d8f6a1b3c90",
+    from: "usr_b",
+    into: "usr_a",
+    now: 1_795_900_000,
+  })
+
+  it("matches the IdP's dispatcher output", () => {
+    expect(claims).toEqual(JSON.parse(fixture("account-merged-event-claims.json")))
+    expect(claims.exp - claims.iat).toBe(60)
+  })
+
+  it("is accepted by the consumer schema", () => {
+    expect(accountMergedEventSchema.parse(claims).events[ACCOUNT_MERGED_EVENT]).toEqual({
+      from: "usr_b",
+      into: "usr_a",
+    })
+  })
+
+  it("is not an access-changed event, nor the other way round", () => {
+    expect(accessChangedEventSchema.safeParse(claims).success).toBe(false)
+    const access = accessChangedEventClaims({ issuer: "i", audience: "a", jti: "j", projection: "backend" })
+    expect(accountMergedEventSchema.safeParse(access).success).toBe(false)
   })
 })
 

@@ -4,7 +4,7 @@
 
 Today the IdP and auth-kit each define the snapshot and event format on their own, and only [`docs/contract.md`](./contract.md) plus the shared fixtures keep them in step. The IdP should instead import the format from `@polinetwork/auth-kit/contract`. Then a format change can only be made by changing the SDK first, and the compiler and tests catch any drift.
 
-`@polinetwork/auth-kit/contract` contains only constants, zod schemas, types and one pure function. It has no network clients and no dependencies beyond `zod`, which the IdP already uses.
+`@polinetwork/auth-kit/contract` contains only constants, zod schemas, types and pure functions. It has no network clients and no dependencies beyond `zod`, which the IdP already uses.
 
 ## What the contract entry provides
 
@@ -12,12 +12,12 @@ Today the IdP and auth-kit each define the snapshot and event format on their ow
 | ---------------------------------------------------------- | --------- | --------------------------------------------------------------- |
 | `SNAPSHOT_SCHEMA`                                          | constant  | `SCHEMA` in `src/auth/access-snapshot.ts`                       |
 | `AccessSnapshotV1`, `AccessSourceV1`, `AccessSubjectV1`    | types     | `AccessSnapshot`, `AccessSource`, `AccessSubject` in the same file |
-| `ACCESS_CHANGED_EVENT`                                     | constant  | `EVENT` in `src/auth/access-dispatcher.ts`                      |
-| `accessChangedEventClaims()`                               | function  | The payload literal passed to `signJWT` in the dispatcher       |
+| `ACCESS_CHANGED_EVENT`, `ACCOUNT_MERGED_EVENT`             | constants | `EVENT` and `ACCOUNT_MERGED_EVENT` in `src/auth/access-dispatcher.ts` |
+| `accessChangedEventClaims()`, `accountMergedEventClaims()` | functions | The payload literals passed to `signJWT` in the dispatcher      |
 | `TOKEN_TYPES.event`, `EVENT_CONTENT_TYPE`, `EVENT_LIFETIME_SEC` | constants | The `typ` header, `Content-Type` and `exp = iat + 60` in the dispatcher |
 | `ACCESS_READ_SCOPE`, `SUBJECT_TYPE_CLAIM`, `TOKEN_TYPES.access` | constants | String literals in `src/auth/access-snapshot-token.ts` and `customAccessTokenClaims` |
 | `SNAPSHOT_PATH`                                            | constant  | Checked by a test only (see step 4)                             |
-| `accessSnapshotSchema`, `accessChangedEventSchema`         | schemas   | Nothing; used in contract tests                                 |
+| `accessSnapshotSchema`, `accessChangedEventSchema`, `accountMergedEventSchema` | schemas | Nothing; used in contract tests                     |
 
 The `V1` types are the **producer** side: exactly what the IdP emits today, for example `health: "ok" | "degraded"`. The schemas are the **consumer** side and deliberately lenient. A test in this repository checks that every `AccessSnapshotV1` passes `accessSnapshotSchema`.
 

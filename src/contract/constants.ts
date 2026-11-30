@@ -5,13 +5,15 @@
 export const SNAPSHOT_SCHEMA = "polinetwork.access-snapshot/v1"
 export const SNAPSHOT_PATH = "/api/internal/access-snapshot"
 export const ACCESS_CHANGED_EVENT = "https://schemas.polinetwork.org/events/access-changed"
+/** One IdP user merged into another: `{ from, into }`, both subjects. */
+export const ACCOUNT_MERGED_EVENT = "https://schemas.polinetwork.org/events/account-merged"
 export const ACCESS_READ_SCOPE = "idp:access:read"
 export const SUBJECT_TYPE_CLAIM = "pn_subject_type"
 export const SIGNING_ALGORITHMS = ["EdDSA"] as const
 export const TOKEN_TYPES = { access: "at+jwt", event: "secevent+jwt" } as const
 export const CLIENT_ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
 export const EVENT_CONTENT_TYPE = "application/secevent+jwt"
-/** `exp − iat` of every access-changed event. */
+/** `exp − iat` of every event the IdP sends. */
 export const EVENT_LIFETIME_SEC = 60
 /** The IdP abandons an event delivery after this long and retries it later. */
 export const IDP_EVENT_TIMEOUT_MS = 8_000

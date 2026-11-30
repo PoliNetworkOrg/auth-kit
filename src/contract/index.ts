@@ -5,6 +5,7 @@
 export {
   ACCESS_CHANGED_EVENT,
   ACCESS_READ_SCOPE,
+  ACCOUNT_MERGED_EVENT,
   CLIENT_ASSERTION_TYPE,
   EVENT_CONTENT_TYPE,
   EVENT_LIFETIME_SEC,
@@ -17,7 +18,14 @@ export {
   SUBJECT_TYPE_CLAIM,
   TOKEN_TYPES,
 } from "./constants"
-export { type AccessChangedEventClaims, accessChangedEventClaims, accessChangedEventSchema } from "./event"
+export {
+  type AccessChangedEventClaims,
+  type AccountMergedEventClaims,
+  accessChangedEventClaims,
+  accessChangedEventSchema,
+  accountMergedEventClaims,
+  accountMergedEventSchema,
+} from "./event"
 export {
   type AccessCatalogV1,
   type AccessSnapshotBody,

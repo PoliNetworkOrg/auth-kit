@@ -16,7 +16,7 @@ SDK for integrating new projects with PoliNetwork's identity provider (auth.poli
 | `createKeyStore`                               | resource servers          | JWKS cache that keeps its last good key set during an IdP outage                      | ✅          |
 | `verifyAccessToken`, `resolveActor`            | resource servers          | RFC §6.4 token checks, then the request's `Actor` (including `X-PN-Actor`)            | ✅          |
 | `accessSnapshot`                               | resource servers          | Local copy of a projection: polling, ETag, single-flight, persistence, `MAX_STALE`    | ✅          |
-| `createAccessEventHandler`                     | resource servers          | Fetch API receiver for the IdP's access-changed events                                | ✅          |
+| `createAccessEventHandler`                     | resource servers          | Fetch API receiver for the IdP's events: access-changed, and account-merged with `onAccountMerged` | ✅          |
 | `parseAccessSnapshot`, `AccessIndex`           | resource servers          | Validates a snapshot and answers lookups, enforcing `validUntil`                      | ✅          |
 | `formatTelegramActor`, `parseTelegramActor`    | bot, backend              | The `X-PN-Actor: telegram:<id>` header                                                | ✅          |
 | `Persistence`, `memoryPersistence`             | resource servers          | Storage interface for the last good key set and snapshot                              | ✅          |
