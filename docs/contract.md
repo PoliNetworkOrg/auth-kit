@@ -17,7 +17,7 @@ The executable form of this contract is the `@polinetwork/auth-kit/contract` ent
 | Snapshot schema          | `polinetwork.access-snapshot/v1`                                     |
 | Projection name          | `backend` (the only projection today)                                |
 | ETag format              | `"sha256-<64 hex>"`, treated as opaque by the SDK                    |
-| Event URI                | `https://schemas.polinetwork.org/events/access-changed`              |
+| Event URIs               | `https://schemas.polinetwork.org/events/access-changed`, `…/events/account-merged` |
 | Snapshot scope           | `idp:access:read`                                                    |
 | Subject-type claim       | `pn_subject_type`: `user` or `client`                                |
 | Signing algorithm        | `EdDSA` (Ed25519)                                                    |
@@ -77,6 +77,10 @@ The executable form of this contract is the `@polinetwork/auth-kit/contract` ent
 
 ## 3. Change events
 
+Both events reach the same endpoint, and `createAccessEventHandler` tells them apart by URI.
+
+### 3.1 access-changed
+
 | Field        | Value                                                                                          |
 | ------------ | ---------------------------------------------------------------------------------------------- |
 | Header       | `typ: secevent+jwt`, `alg: EdDSA`, `kid` of the IdP's current key                              |
@@ -91,6 +95,22 @@ The executable form of this contract is the `@polinetwork/auth-kit/contract` ent
 - **Duplicates are expected.** After a timeout or a crashed sender, the same `jti` arrives again after up to 30 s.
 - **Retries** back off from 2 s up to 60 s after any non-`202` answer or no answer within 8 s.
 - **Receiver budget: about 6 s.** A pull triggered by an event usually reads Graph again (the IdP reuses observations only for 15 s, and reads time out after 5 s). The receiver answers `202` after the pull completes, or `503` past the budget while the pull keeps running.
+
+### 3.2 account-merged
+
+Sent when one person merges two IdP users: user `from` became part of user `into` and no longer exists. Its subject never comes back as anyone else; the IdP keeps it as an alias of `into`. Header, `iss`, `aud`, `iat`/`exp` and transport are as in §3.1.
+
+| Field    | Value                                                                              |
+| -------- | ---------------------------------------------------------------------------------- |
+| `jti`    | `account-merged-<UUID>`: unique to the merge, reused on its retries                 |
+| `events` | `{ "https://schemas.polinetwork.org/events/account-merged": { "from": "<sub>", "into": "<sub>" } }` |
+
+- **Deduplicate by `jti`.** Unlike access-changed, a retry is an exact replay of one merge. Handle each `jti` once, and make applying the same `{ from, into }` twice harmless.
+- **Retries never stop.** Any answer but `202`, or none within 8 s, is retried with the same backoff as §3.1. A receiver that doesn't handle the event (`createAccessEventHandler` without `onAccountMerged` answers `400`) is retried for ever.
+- **In order, one at a time.** A later merge can build on an earlier one (`B` into `A`, then `A` into `C`), so the IdP sends the next merge only after the previous one was accepted.
+- **`into` was live when the merge happened.** By the time the event arrives it may itself have been merged; its own event follows.
+- **Before the access change it causes.** `into` gains `from`'s roles and `from` leaves the snapshot. The IdP holds access-changed events back while a merge is being tried, so the receiver can repoint what it keys on `from` before it reads a snapshot without it. After 5 failed merge attempts (about a minute) access changes go ahead anyway.
+- **Receiver budget: about 6 s,** as for a pull. `onAccountMerged` past `mergeTimeoutMs` answers `503` and keeps running, so a retry may arrive while it still runs.
 
 ---
 

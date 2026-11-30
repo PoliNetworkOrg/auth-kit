@@ -27,8 +27,10 @@ export {
 } from "./snapshot/client"
 export {
   type AccessEventHandlerOptions,
+  type AccountMerge,
   createAccessEventHandler,
   DEFAULT_EVENT_PULL_TIMEOUT_MS,
+  DEFAULT_MERGE_TIMEOUT_MS,
 } from "./snapshot/events"
 export { parseAccessSnapshot } from "./snapshot/parse"
 export {
